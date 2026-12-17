@@ -12,11 +12,11 @@ namespace UnlimitedArsenalPlugin
     public class UnlimitedArsenal : TerrariaPlugin
     {
         public override string Name => "UnlimitedArsenal";
-        public override Version Version => new Version(1, 0, 0);
+        public override Version Version => new Version(1, 0, 1);
         public override string Author => "CustomPlugin";
         public override string Description => "Inventory Barrage tanpa batas & semua aksesori di Piggy Bank otomatis aktif.";
 
-        // Cooldown singkat (30 ticks = 0.5 detik) agar server tidak langsung freeze saat 49 proyektil muncul bareng
+        // Cooldown singkat (30 ticks = 0.5 detik) agar server tidak langsung freeze saat proyektil muncul bareng
         private int[] playerCooldowns = new int[Main.maxPlayers];
         private const int CooldownTicks = 30;
         private int bankUpdateTimer = 0;
@@ -96,8 +96,8 @@ namespace UnlimitedArsenalPlugin
                 float speed = item.shootSpeed > 0 ? item.shootSpeed : 12f;
                 Vector2 velocity = Vector2.Normalize(direction) * speed;
 
-                // Variasi sudut sedikit lebih lebar biar kelihatan kayak hujan senjata
-                velocity = velocity.RotatedBy(Main.rand.NextFloat(-0.22f, 0.22f));
+                // Variasi sudut acak (-0.22 hingga +0.22 radian) memakai NextDouble()
+                velocity = velocity.RotatedBy((Main.rand.NextDouble() * 0.44) - 0.22);
 
                 int projIdx = Projectile.NewProjectile(
                     Projectile.GetNoneSource(),
@@ -145,7 +145,6 @@ namespace UnlimitedArsenalPlugin
 
                 accCount++;
 
-                // Terapkan efek berdasarkan ID atau jenis aksesori yang umum dipakai:
                 switch (item.type)
                 {
                     case ItemID.BandofRegeneration:
@@ -219,15 +218,9 @@ namespace UnlimitedArsenalPlugin
                     case ItemID.HoneyBalloon:
                         NetMessage.SendData(55, pIdx, -1, null, pIdx, BuffID.Honey, buffDuration);
                         break;
-
-                    default:
-                        // Aksesori lainnya tetap memberi bonus regen/ketahanan ringan agar semua slot Piggy Bank terasa berguna
-                        break;
                 }
             }
 
-            // Bonus pasif tambahan jika menumpuk banyak aksesori di Piggy Bank:
-            // Contoh: setiap 5 aksesori di Piggy Bank otomatis memberi buff Well Fed / Exquisitely Stuffed
             if (accCount >= 10)
             {
                 NetMessage.SendData(55, pIdx, -1, null, pIdx, BuffID.WellFed3, buffDuration);
